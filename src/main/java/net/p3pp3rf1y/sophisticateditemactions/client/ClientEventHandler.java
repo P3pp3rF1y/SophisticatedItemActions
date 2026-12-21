@@ -15,11 +15,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.common.NeoForge;
@@ -68,7 +68,7 @@ public class ClientEventHandler {
 		@Override
 		public ItemStack getHoveredStack(Screen screen) {
 			if (screen instanceof AbstractContainerScreen<?> containerScreen) {
-				Slot slotUnderMouse = containerScreen.getHoveredSlot();
+				Slot slotUnderMouse = containerScreen.getRawHoveredSlot();
 				if (slotUnderMouse != null) {
 					return slotUnderMouse.getItem();
 				}
@@ -83,10 +83,10 @@ public class ClientEventHandler {
 
 		@Override
 		public int getRestockSlot(Screen screen, Player player, ItemStack filter) {
-			if (!(screen instanceof AbstractContainerScreen<?> containerScreen) || containerScreen.getHoveredSlot() == null) {
+			if (!(screen instanceof AbstractContainerScreen<?> containerScreen) || containerScreen.getRawHoveredSlot() == null) {
 				return -1;
 			}
-			return containerScreen.getHoveredSlot().getSlotIndex();
+			return containerScreen.getRawHoveredSlot().getSlotIndex();
 		}
 	};
 
@@ -147,15 +147,15 @@ public class ClientEventHandler {
 		event.register(ITEM_RESTOCK_KEYBIND);
 	}
 
-	private static void registerOverlay(RegisterGuiLayersEvent event) {
-		event.registerAbove(VanillaGuiLayers.HOTBAR, SophisticatedItemActions.getIdentifier("highlight_directions"),
+	private static void registerOverlay(RegisterHudLayersEvent event) {
+		event.registerAbove(VanillaHudLayers.HOTBAR, SophisticatedItemActions.getIdentifier("highlight_directions"),
 				HighlightDirectionOverlay.HUD_HIGHLIGHT_DIRECTIONS);
 	}
 
 	public static void handleGuiKeyPress(ScreenEvent.KeyPressed.Pre event) {
 		InputConstants.Key key = InputConstants.getKey(event.getKeyEvent());
 		if (ITEM_HIGHLIGHT_KEYBIND.isActiveAndMatches(key) && !shouldSkipGuiItemAction(event.getScreen())
-				&& event.getScreen() instanceof AbstractContainerScreen<?> screen && tryHighlightGuiItem(screen.getHoveredSlot())) {
+				&& event.getScreen() instanceof AbstractContainerScreen<?> screen && tryHighlightGuiItem(screen.getRawHoveredSlot())) {
 			NudgeActionUsageTracker.markUsed(NudgeHintType.HIGHLIGHT);
 			event.setCanceled(true);
 		}
@@ -164,7 +164,7 @@ public class ClientEventHandler {
 	public static void handleGuiMouseKeyPress(ScreenEvent.MouseButtonPressed.Pre event) {
 		InputConstants.Key input = InputConstants.Type.MOUSE.getOrCreate(event.getButton());
 		if (ITEM_HIGHLIGHT_KEYBIND.isActiveAndMatches(input) && !shouldSkipGuiItemAction(event.getScreen())
-				&& event.getScreen() instanceof AbstractContainerScreen<?> screen && tryHighlightGuiItem(screen.getHoveredSlot())) {
+				&& event.getScreen() instanceof AbstractContainerScreen<?> screen && tryHighlightGuiItem(screen.getRawHoveredSlot())) {
 			NudgeActionUsageTracker.markUsed(NudgeHintType.HIGHLIGHT);
 			event.setCanceled(true);
 		}
@@ -348,7 +348,7 @@ public class ClientEventHandler {
 		Screen screen = Minecraft.getInstance().gui.screen();
 		if (screen != null) {
 			if (screen instanceof AbstractContainerScreen<?> containerScreen) {
-				return tryDepositItem(player, containerScreen.getHoveredSlot(), onlyMatching);
+				return tryDepositItem(player, containerScreen.getRawHoveredSlot(), onlyMatching);
 			}
 			return false;
 		}

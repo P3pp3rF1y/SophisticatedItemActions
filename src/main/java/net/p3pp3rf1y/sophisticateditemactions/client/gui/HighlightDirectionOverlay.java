@@ -3,8 +3,8 @@ package net.p3pp3rf1y.sophisticateditemactions.client.gui;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.gui.GuiLayer;
+import net.neoforged.neoforge.client.gui.HudLayer;
 import net.p3pp3rf1y.sophisticateditemactions.SophisticatedItemActions;
 
 import javax.annotation.Nullable;
@@ -44,7 +44,7 @@ public class HighlightDirectionOverlay {
 	private static long highlightExpireTime = 0;
 	private static float visibilityAlpha = 0;
 
-	public static final GuiLayer HUD_HIGHLIGHT_DIRECTIONS = HighlightDirectionOverlay::render;
+	public static final HudLayer HUD_HIGHLIGHT_DIRECTIONS = HighlightDirectionOverlay::render;
 
 	private HighlightDirectionOverlay() {
 	}
@@ -75,7 +75,7 @@ public class HighlightDirectionOverlay {
 		return new Vec3(x / count, y / count, z / count);
 	}
 
-	private static void render(GuiGraphicsExtractor guiGraphics, net.minecraft.client.DeltaTracker deltaTracker) {
+	private static void render(GuiGraphicsExtractor guiGraphics) {
 		Minecraft mc = Minecraft.getInstance();
 		LocalPlayer player = mc.player;
 		if (player == null || mc.level == null || mc.gui.hud.isHidden() || mc.gui.screen() != null) {
@@ -101,12 +101,12 @@ public class HighlightDirectionOverlay {
 
 		int x = (guiGraphics.guiWidth() - LINE_WIDTH) / 2;
 		int y = guiGraphics.guiHeight() - HUD_Y_OFFSET;
-		guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTROLS, x, y, 0, 0, LINE_WIDTH, LINE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT,
+		guiGraphics.blit(GuiPipeline.TEXTURED, CONTROLS, x, y, 0, 0, LINE_WIDTH, LINE_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT,
 				getColor(0xFFFFFF, visibilityAlpha));
 
 		for (Dot dot : groupDots(dots)) {
 			int dotX = x + Math.round((dot.normalizedPosition() + 1F) * (LINE_WIDTH - DOT_SIZE) / 2F);
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CONTROLS, dotX, y, 0, DOT_V, DOT_SIZE, DOT_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT,
+			guiGraphics.blit(GuiPipeline.TEXTURED, CONTROLS, dotX, y, 0, DOT_V, DOT_SIZE, DOT_SIZE, TEXTURE_WIDTH, TEXTURE_HEIGHT,
 					getColor(dot.color(), visibilityAlpha));
 		}
 
@@ -142,7 +142,7 @@ public class HighlightDirectionOverlay {
 		double dz = targetPos.z() - playerPos.z();
 		float targetYaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90F;
 		float relativeYaw = Mth.wrapDegrees(targetYaw - player.getYRot());
-		float normalizedPosition = Mth.clamp(relativeYaw / MAX_TRACKED_YAW, -1F, 1F);
+		float normalizedPosition = Math.clamp(relativeYaw / MAX_TRACKED_YAW, -1F, 1F);
 		return new Dot(normalizedPosition, relativeYaw, Math.sqrt(playerPos.distanceToSqr(targetPos)), color, guidanceNeeded);
 	}
 
@@ -184,7 +184,7 @@ public class HighlightDirectionOverlay {
 	}
 
 	private static void updateVisibilityAlpha(boolean guidanceNeeded) {
-		visibilityAlpha = Mth.clamp(visibilityAlpha + (guidanceNeeded ? FADE_STEP : -FADE_STEP), 0, 1);
+		visibilityAlpha = Math.clamp(visibilityAlpha + (guidanceNeeded ? FADE_STEP : -FADE_STEP), 0, 1);
 	}
 
 	private static List<Dot> groupDots(List<Dot> dots) {
@@ -208,7 +208,8 @@ public class HighlightDirectionOverlay {
 	private static void renderDistance(GuiGraphicsExtractor guiGraphics, Font font, int lineX, int lineY, Dot closest) {
 		String distanceText = Math.round(closest.distance()) + "m";
 		int dotCenterX = lineX + Math.round((closest.normalizedPosition() + 1F) * (LINE_WIDTH - DOT_SIZE) / 2F) + DOT_SIZE / 2;
-		int textX = Mth.clamp(dotCenterX - font.width(distanceText) / 2, 0, guiGraphics.guiWidth() - font.width(distanceText));
+		int centeredTextX = dotCenterX - font.width(distanceText) / 2;
+		int textX = centeredTextX < 0 ? 0 : Math.min(centeredTextX, guiGraphics.guiWidth() - font.width(distanceText));
 		guiGraphics.text(font, distanceText, textX, lineY - 10, getColor(closest.color(), visibilityAlpha), true);
 	}
 

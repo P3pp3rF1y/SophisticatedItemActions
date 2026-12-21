@@ -8,7 +8,6 @@ import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
@@ -44,7 +43,7 @@ public class ItemFlightAnimator {
 		while (it.hasNext()) {
 			Flight flight = it.next();
 			double timeRaw = (gameTime + partialTick - flight.startTime) / (double) flight.durationTicks;
-			float time = (float) Mth.clamp(timeRaw, 0d, 1d);
+			float time = (float) Math.clamp(timeRaw, 0d, 1d);
 
 			float progress = START_PROGRESS + (1f - START_PROGRESS) * Easing.EASE_IN_CUBIC_OUT_QUINT.ease(time);
 

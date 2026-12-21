@@ -10,7 +10,7 @@ plugins {
 }
 
 def sharedCodeQualityScript = file('../gradle/code-quality.gradle')
-apply from: sharedCodeQualityScript.exists() ? sharedCodeQualityScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.3/gradle/code-quality.gradle'
+apply from: sharedCodeQualityScript.exists() ? sharedCodeQualityScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.4/gradle/code-quality.gradle'
 
 idea {
     module {
@@ -20,7 +20,7 @@ idea {
 }
 
 def sharedSpotlessScript = file('../gradle/spotless.gradle')
-apply from: sharedSpotlessScript.exists() ? sharedSpotlessScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.3/gradle/spotless.gradle'
+apply from: sharedSpotlessScript.exists() ? sharedSpotlessScript : 'https://raw.githubusercontent.com/P3pp3rF1y/MultiWorkspace/26.4/gradle/spotless.gradle'
 
 if (findProject(':SophisticatedStorageInMotion') != null) {
     evaluationDependsOn(':SophisticatedStorageInMotion')
@@ -227,7 +227,7 @@ sourceSets.main.resources {
     srcDir 'src/generated/resources'
 }
 
-// Create has no 26.3 build; retain its sources until a compatible artifact exists.
+// Keep Create integration sources excluded until a compatible artifact is available.
 sourceSets.main.java.exclude 'net/p3pp3rf1y/sophisticateditemactions/compat/create/**',
         'net/p3pp3rf1y/sophisticateditemactions/compat/sophisticatedstorage/SophisticatedStorageCreateCompat.java'
 
@@ -264,21 +264,15 @@ dependencies {
     compileOnly "mezz.jei:jei-${jei_mc_version}-api:${jei_version}"
     if (!isClientDataRun) {
         localRuntime "mezz.jei:jei-${jei_mc_version}:${jei_version}"
+    localRuntime "net.mezzdev.config:mezz_config-26.4-neoforge:0.7.5"
     }
     compileOnly "dev.emi:emi-neoforge:${emi_version}"
-    if (!isClientDataRun) {
-        localRuntime "dev.emi:emi-neoforge:${emi_version}"
-    }
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.11.+'
 	testImplementation 'org.mockito:mockito-core:5.20.+'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.11.+'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.+'
 	compileOnly "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
 	compileOnly "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
-	if (!isClientDataRun) {
-		localRuntime "me.shedaniel:RoughlyEnoughItems-neoforge:${rei_version}"
-		localRuntime "me.shedaniel:RoughlyEnoughItems-default-plugin-neoforge:${rei_version}"
-	}
 	compileOnly "dev.ftb.mods:ftb-library-neoforge:${ftb_library_version}"
 
 	if (findProject(':SophisticatedCore') != null) {

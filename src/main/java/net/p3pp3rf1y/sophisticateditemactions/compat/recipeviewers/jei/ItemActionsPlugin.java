@@ -76,8 +76,8 @@ public class ItemActionsPlugin implements IModPlugin {
 			return List.of();
 		}
 
-		double mouseX = minecraft.mouseHandler.xpos() * minecraft.getWindow().getGuiScaledWidth() / minecraft.getWindow().getScreenWidth();
-		double mouseY = minecraft.mouseHandler.ypos() * minecraft.getWindow().getGuiScaledHeight() / minecraft.getWindow().getScreenHeight();
+		double mouseX = minecraft.mouseHandler.getScaledXPos(minecraft.getWindow());
+		double mouseY = minecraft.mouseHandler.getScaledYPos(minecraft.getWindow());
 		int currentTick = minecraft.player.tickCount;
 		for (RecipeRestockButtonController controller : RECIPE_RESTOCK_BUTTON_CONTROLLERS) {
 			if (controller.lastUpdateTick < currentTick - 1) {

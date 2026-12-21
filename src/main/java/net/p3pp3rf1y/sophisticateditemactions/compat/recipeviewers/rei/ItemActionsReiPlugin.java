@@ -19,9 +19,10 @@ import me.shedaniel.rei.api.common.registry.ReloadStage;
 import me.shedaniel.rei.forge.REIPluginClient;
 import me.shedaniel.rei.plugin.common.displays.crafting.DefaultCraftingDisplay;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
@@ -118,10 +119,15 @@ public class ItemActionsReiPlugin implements REIClientPlugin {
 		}
 
 		@Override
+		public void extractRenderState(GuiGraphicsExtractor graphics) {
+			render(GuiGraphics.of(graphics), graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+		}
+
+		@Override
 		public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
 			button.render(guiGraphics, mouseX, mouseY, delta);
 			int color = bounds.contains(mouseX, mouseY) ? 0xFFFFFFA0 : -1;
-			guiGraphics.blit(RenderPipelines.GUI_TEXTURED, RESTOCK_ICON_TEXTURE, bounds.x + (RESTOCK_BUTTON_SIZE - RESTOCK_ICON_SIZE) / 2,
+			guiGraphics.blit(GuiPipeline.TEXTURED, RESTOCK_ICON_TEXTURE, bounds.x + (RESTOCK_BUTTON_SIZE - RESTOCK_ICON_SIZE) / 2,
 					bounds.y + (RESTOCK_BUTTON_SIZE - RESTOCK_ICON_SIZE) / 2, 0, 0, RESTOCK_ICON_SIZE, RESTOCK_ICON_SIZE, RESTOCK_ICON_SIZE, RESTOCK_ICON_SIZE,
 					color);
 		}
